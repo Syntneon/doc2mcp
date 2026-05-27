@@ -1,0 +1,81 @@
+import { Server } from "@modelcontextprotocol/sdk/server/index.js";
+import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import {
+  CallToolRequestSchema,
+  ListToolsRequestSchema,
+} from "@modelcontextprotocol/sdk/types.js";
+
+const BASE_URL = "{{ spec.base_url }}";
+
+{% if spec.auth.value == "bearer" %}
+const API_KEY = process.env.API_KEY ?? "";
+{% elif spec.auth.value == "api_key" %}
+const API_KEY = process.env.API_KEY ?? "";
+{% endif %}
+
+const server = new Server(
+  { name: "{{ server_name }}", version: "1.0.0" },
+  { capabilities: { tools: {} } }
+);
+
+server.setRequestHandler(ListToolsRequestSchema, async () => ({
+  tools: [
+{% for ep in spec.endpoints %}
+    {
+      name: "{{ ep.name }}",
+      description: {{ ep.description | tojson }},
+      inputSchema: {
+        type: "object",
+        properties: {
+{% for p in ep.params %}
+          {{ p.name }}: {
+            type: "{{ p.type }}",
+            description: {{ p.description | tojson }},
+          },
+{% endfor %}
+        },
+        required: [{% for p in ep.params if p.required %}"{{ p.name }}"{% if not loop.last %}, {% endif %}{% endfor %}],
+      },
+    },
+{% endfor %}
+  ],
+}));
+
+server.setRequestHandler(CallToolRequestSchema, async (request) => {
+  const { name, arguments: args } = request.params;
+
+{% for ep in spec.endpoints %}
+  if (name === "{{ ep.name }}") {
+    {% set path_params = ep.params | selectattr("location.value", "equalto", "path") | list %}
+    {% set query_params = ep.params | selectattr("location.value", "equalto", "query") | list %}
+    {% set body_param = ep.params | selectattr("location.value", "equalto", "body") | list | first | default(none) %}
+    let url = BASE_URL + `{{ ep.path | replace("{", "${args.") }}`;
+    {% if query_params %}
+    const queryParams = new URLSearchParams();
+    {% for p in query_params %}
+    if (args?.{{ p.name }} !== undefined) queryParams.set("{{ p.name }}", String(args.{{ p.name }}));
+    {% endfor %}
+    const qs = queryParams.toString();
+    if (qs) url += "?" + qs;
+    {% endif %}
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    {% if spec.auth.value == "bearer" %}
+    if (API_KEY) headers["Authorization"] = `Bearer ${API_KEY}`;
+    {% elif spec.auth.value == "api_key" %}
+    if (API_KEY) headers["X-API-Key"] = API_KEY;
+    {% endif %}
+    const response = await fetch(url, {
+      method: "{{ ep.method }}",
+      headers,
+      {% if body_param %}body: JSON.stringify(args?.body),{% endif %}
+    });
+    const data = await response.json();
+    return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+  }
+{% endfor %}
+
+  throw new Error(`Unknown tool: ${name}`);
+});
+
+const transport = new StdioServerTransport();
+await server.connect(transport);

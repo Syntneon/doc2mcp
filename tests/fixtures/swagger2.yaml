@@ -1,0 +1,40 @@
+swagger: "2.0"
+info:
+  title: Swagger 2 Test API
+  version: "1.0.0"
+host: api.legacy.com
+schemes:
+  - https
+basePath: /api
+securityDefinitions:
+  apiKey:
+    type: apiKey
+    in: header
+    name: X-API-Key
+paths:
+  /items:
+    get:
+      operationId: getItems
+      summary: Get all items
+      parameters:
+        - name: q
+          in: query
+          required: false
+          type: string
+          description: Search query
+      responses:
+        200:
+          description: OK
+  /items/{itemId}:
+    get:
+      operationId: getItemById
+      summary: Get item by ID
+      parameters:
+        - name: itemId
+          in: path
+          required: true
+          type: integer
+          description: Item ID
+      responses:
+        200:
+          description: OK

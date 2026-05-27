@@ -34,9 +34,9 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/your-org/doc2mcp"
-Repository = "https://github.com/your-org/doc2mcp"
-Issues = "https://github.com/your-org/doc2mcp/issues"
+Homepage = "https://github.com/Syntneon/doc2mcp"
+Repository = "https://github.com/Syntneon/doc2mcp"
+Issues = "https://github.com/Syntneon/doc2mcp/issues"
 
 [project.scripts]
 doc2mcp = "doc2mcp.cli:app"

@@ -123,7 +123,7 @@ echo "DEEPSEEK_API_KEY=sk-..." > .env
 ## Development
 
 ```bash
-git clone https://github.com/your-org/doc2mcp
+git clone https://github.com/Syntneon/doc2mcp
 cd doc2mcp
 python3 -m venv venv && source venv/bin/activate
 pip install -e ".[dev]"

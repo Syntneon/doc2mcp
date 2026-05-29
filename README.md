@@ -5,11 +5,7 @@
 ```
 doc2mcp https://stripe.com/docs/api
 doc2mcp ./openapi.yaml --output ./stripe-mcp
-```
 
-> 🎬 GIF demo coming soon
-
----
 
 ## What is this?
 

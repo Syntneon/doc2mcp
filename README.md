@@ -155,7 +155,3 @@ OpenAPI Parser      HTML Parser
      index.ts / package.json
      tsconfig.json / README.md
 ```
-
-## License
-
-MIT
